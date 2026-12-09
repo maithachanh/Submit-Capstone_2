@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin - Quản lý sản phẩm</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 text-gray-800 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+      <div
+        class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between"
+      >
+        <a href="./index.html" class="flex items-center">
+          <span class="text-xl font-bold text-blue-600">Trang Quản Trị</span>
+        </a>
+
+        <div class="flex items-center gap-2 md:order-2">
+          <button
+            id="btnOpenAdd"
+            type="button"
+            class="text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-4 py-2 cursor-pointer"
+          >
+            + Thêm sản phẩm
+          </button>
+          <button
+            id="btnMenu"
+            type="button"
+            class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 border border-gray-300 cursor-pointer"
+          >
+            <span class="sr-only">Mở menu</span>
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div id="navbarMenu" class="hidden w-full md:flex md:w-auto md:order-1">
+          <ul
+            class="flex flex-col font-medium p-3 md:p-0 mt-3 border border-gray-200 rounded-lg bg-gray-50 md:flex-row md:space-x-8 md:mt-0 md:border-0 md:bg-white items-start md:items-center"
+          >
+            <li>
+              <a
+                href="./index.html"
+                class="block py-2 px-3 text-blue-600 rounded md:p-0"
+              >
+                Quản lý sản phẩm
+              </a>
+            </li>
+            <li>
+              <span
+                class="inline-block py-1 px-2.5 text-xs font-medium text-gray-600 bg-gray-100 border border-gray-200 rounded"
+              >
+                Nội bộ
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+      <div class="mb-4">
+        <h1 class="text-2xl font-bold text-gray-900">Danh sách sản phẩm</h1>
+      </div>
+
+      <!-- Thông báo -->
+      <div
+        id="alertBox"
+        class="hidden p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-100 border border-green-300"
+        role="alert"
+      ></div>
+
+      <!-- Thanh tìm kiếm, lọc và sắp xếp -->
+      <div
+        class="bg-white border border-gray-200 rounded-lg p-4 mb-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3"
+      >
+        <div>
+          <label for="searchName" class="block text-xs font-medium text-gray-600 mb-1">
+            Tìm theo tên sản phẩm
+          </label>
+          <input
+            id="searchName"
+            type="text"
+            placeholder="Nhập tên sản phẩm..."
+            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+          />
+        </div>
+
+        <div>
+          <label for="filterType" class="block text-xs font-medium text-gray-600 mb-1">
+            Lọc theo loại
+          </label>
+          <select
+            id="filterType"
+            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+          >
+            <option value="all">Tất cả loại</option>
+            <option value="iphone">iPhone</option>
+            <option value="samsung">Samsung</option>
+            <option value="gaming">PC Gaming</option>
+            <option value="ai">PC Train AI</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sortPrice" class="block text-xs font-medium text-gray-600 mb-1">
+            Sắp xếp theo giá
+          </label>
+          <select
+            id="sortPrice"
+            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+          >
+            <option value="default">Mặc định</option>
+            <option value="desc">Giá từ lớn đến bé</option>
+            <option value="asc">Giá từ bé đến lớn</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bảng danh sách (Desktop >= 768px) -->
+      <div
+        id="tableWrap"
+        class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto"
+      >
+        <table class="w-full text-sm text-left text-gray-600">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b">
+            <tr>
+              <th class="px-4 py-3">ID</th>
+              <th class="px-4 py-3">Hình ảnh</th>
+              <th class="px-4 py-3">Tên sản phẩm</th>
+              <th class="px-4 py-3">Giá</th>
+              <th class="px-4 py-3">Loại</th>
+              <th class="px-4 py-3">Thông số &amp; Mô tả</th>
+              <th class="px-4 py-3 text-center">Chức năng</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProduct" class="divide-y divide-gray-200">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                Đang tải dữ liệu...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Dạng thẻ trên điện thoại (< 768px) -->
+      <div id="mobileWrap" class="hidden space-y-3"></div>
+    </main>
+
+    <!-- Modal Thêm / Sửa sản phẩm -->
+    <div
+      id="productModal"
+      tabindex="-1"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
+    >
+      <div class="bg-white rounded-lg shadow-lg w-full max-w-xl my-auto">
+        <div class="flex items-center justify-between p-4 border-b">
+          <h3 id="modalTitle" class="text-lg font-bold text-gray-900">
+            Thêm sản phẩm
+          </h3>
+          <button
+            id="btnCloseModal"
+            type="button"
+            class="text-gray-500 hover:text-gray-800 font-bold px-2 py-1 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form id="productForm" class="p-4 space-y-3">
+          <input type="hidden" id="productId" />
+
+          <div>
+            <label for="name" class="block mb-1 text-sm font-medium text-gray-700">
+              Tên sản phẩm
+            </label>
+            <input
+              id="name"
+              type="text"
+              placeholder="VD: iPhone 15 Pro Max"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+            />
+            <span id="err-name" class="hidden text-xs text-red-600"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="price" class="block mb-1 text-sm font-medium text-gray-700">
+                Giá tiền
+              </label>
+              <input
+                id="price"
+                type="number"
+                placeholder="VD: 25000000"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+              />
+              <span id="err-price" class="hidden text-xs text-red-600"></span>
+            </div>
+
+            <div>
+              <label for="type" class="block mb-1 text-sm font-medium text-gray-700">
+                Loại sản phẩm
+              </label>
+              <select
+                id="type"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+              >
+                <option value="">-- Chọn loại --</option>
+                <option value="iphone">iPhone</option>
+                <option value="samsung">Samsung</option>
+                <option value="gaming">PC Gaming</option>
+                <option value="ai">PC Train AI</option>
+              </select>
+              <span id="err-type" class="hidden text-xs text-red-600"></span>
+            </div>
+          </div>
+
+          <div>
+            <label for="screen" class="block mb-1 text-sm font-medium text-gray-700">
+              Màn hình (screen)
+            </label>
+            <input
+              id="screen"
+              type="text"
+              placeholder="VD: 6.7 inch OLED"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+            />
+            <span id="err-screen" class="hidden text-xs text-red-600"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                for="blackCamera"
+                class="block mb-1 text-sm font-medium text-gray-700"
+              >
+                Camera sau / GPU (blackCamera)
+              </label>
+              <input
+                id="blackCamera"
+                type="text"
+                placeholder="VD: Chính 48MP + 12MP"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+              />
+              <span id="err-blackCamera" class="hidden text-xs text-red-600"></span>
+            </div>
+
+            <div>
+              <label
+                for="frontCamera"
+                class="block mb-1 text-sm font-medium text-gray-700"
+              >
+                Camera trước / CPU (frontCamera)
+              </label>
+              <input
+                id="frontCamera"
+                type="text"
+                placeholder="VD: 12MP"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+              />
+              <span id="err-frontCamera" class="hidden text-xs text-red-600"></span>
+            </div>
+          </div>
+
+          <div>
+            <label for="img" class="block mb-1 text-sm font-medium text-gray-700">
+              Hình ảnh (URL)
+            </label>
+            <input
+              id="img"
+              type="text"
+              placeholder="https://..."
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+            />
+            <span id="err-img" class="hidden text-xs text-red-600"></span>
+          </div>
+
+          <div>
+            <label for="desc" class="block mb-1 text-sm font-medium text-gray-700">
+              Mô tả
+            </label>
+            <textarea
+              id="desc"
+              rows="2"
+              placeholder="Nhập mô tả sản phẩm..."
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+            ></textarea>
+            <span id="err-desc" class="hidden text-xs text-red-600"></span>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t">
+            <button
+              id="btnCancelModal"
+              type="button"
+              class="text-gray-700 bg-gray-200 hover:bg-gray-300 font-medium rounded-lg text-sm px-4 py-2 cursor-pointer"
+            >
+              Đóng
+            </button>
+            <button
+              id="btnSubmit"
+              type="submit"
+              class="text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-4 py-2 cursor-pointer"
+            >
+              Lưu sản phẩm
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal xác nhận xóa -->
+    <div
+      id="deleteModal"
+      tabindex="-1"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    >
+      <div class="bg-white rounded-lg shadow-lg max-w-sm w-full p-5 text-center">
+        <h3 class="text-base font-bold text-gray-900 mb-2">
+          Xác nhận xóa sản phẩm
+        </h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Bạn có chắc muốn xóa <strong id="deleteName"></strong> không?
+        </p>
+        <div class="flex justify-center gap-2">
+          <button
+            id="btnCancelDelete"
+            type="button"
+            class="text-gray-700 bg-gray-200 hover:bg-gray-300 font-medium rounded-lg text-sm px-4 py-2 cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            id="btnConfirmDelete"
+            type="button"
+            class="text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-4 py-2 cursor-pointer"
+          >
+            Xóa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
