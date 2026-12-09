@@ -396,5 +396,3 @@ async function init() {
     `;
   }
 }
-
-init();
